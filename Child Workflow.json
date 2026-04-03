@@ -1,0 +1,155 @@
+{
+  "name": "Child Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        -16
+      ],
+      "id": "f2b5c50a-3c33-44cd-b60e-0228d7ff61d5",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "28d33817-8702-4949-915f-3fce91b915e3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "e3e15ac8-10bb-4856-8528-5acfcf854191",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "cityName": "={{ $json.query }}"
+      },
+      "type": "n8n-nodes-base.openWeatherMap",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "195448a3-0a79-436d-9867-fe3737149b87",
+      "name": "OpenWeatherMap",
+      "credentials": {
+        "openWeatherMapApi": {
+          "id": "ou92sASL7BJyBeet",
+          "name": "OpenWeatherMap account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve the incoming JSON data from the previous node\nconst payload = $input.item.json;\n\n// Since your specific API response is wrapped in an array [ { ... } ], \n// we must extract the first index [0] to access the data.\n// The ternary operator here is a safety net in case n8n automatically strips the array.\nconst weatherData = Array.isArray(payload) ? payload[0] : payload;\n\n// Basic error handling: catch issues early if the data format changes\nif (!weatherData || !weatherData.main) {\n  throw new Error(\"Invalid payload structure. Check the OpenWeatherMap output.\");\n}\n\n// Extract the exact fields based on your JSON structure\nconst city = weatherData.name;                            // \"Rawalpindi\"\nconst temperature = weatherData.main.temp;                // 17.91\nconst description = weatherData.weather[0].description;   // \"overcast clouds\"\nconst humidity = weatherData.main.humidity;               // 83\nconst windSpeed = weatherData.wind.speed;                 // 1.34\n\n// Construct the sentence logically\nconst sentence = `It is currently ${temperature}°C with ${description} in ${city}. The humidity is ${humidity}% and the wind speed is ${windSpeed} meters per second.`;\n\n// Return the formatted response strictly as an object containing the string\nreturn {\n  json: {\n    formattedResponse: sentence\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "464b085c-a463-443e-bc4c-9256b646c612",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0dd8d70a-631c-4e01-9abb-4a64dc506326",
+              "name": "formattedResponse",
+              "value": "={{ $json.formattedResponse }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "8d469bda-91ac-4341-8da9-c8a4d5777c89",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "OpenWeatherMap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8ef187bc-2428-436b-87be-1ab7a65f8735",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9c31a197dbb1b64f71ca5a14e7bdd1d0c7c68dc25e8b9415a5aaecf3480db825"
+  },
+  "id": "QJUZW95Z7LM9GUjm",
+  "tags": []
+}
